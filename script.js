@@ -74,7 +74,8 @@ const LEAD_EMAIL = 'hello@flixbnb.com'; // shown to visitors and used for the em
 
   const kinds = {
     onboarding: { title: t('Start onboarding'), button: t('Start onboarding'), subject: 'Start onboarding' },
-    call: { title: t('Schedule a call'), button: t('Schedule a call'), subject: 'Schedule a call' }
+    call: { title: t('Schedule a call'), button: t('Schedule a call'), subject: 'Schedule a call' },
+    payg: { title: 'Get your co-host', button: 'Get my co-host', subject: 'Pay-as-you-go co-host' } // flixbnb.com/payasyougo
   };
 
   function open(kind) {
