@@ -18,8 +18,7 @@
 
   <style>
     /* ───────── Pay-as-you-go page (on top of the site's styles.css) ───────── */
-    .r-amt, .r-total, .r-row, .item-cost, .step output, .calc-total output, .stays b { font-variant-numeric: tabular-nums; }
-    .r-row[hidden] { display: none; }
+    .r-amt, .r-total, .item-cost, .step output, .calc-total output { font-variant-numeric: tabular-nums; }
 
     /* Hero: the two prices that matter, side by side */
     .tags { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 32px; max-width: 30em; }
@@ -48,41 +47,11 @@
       border-radius: 18px;
       background: var(--wash);
     }
-    .stays {
-      display: inline-flex;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 12px;
-      background: var(--white);
-      box-shadow: var(--shadow-sm);
-    }
-    .stays button {
-      display: grid;
-      gap: 1px;
-      min-width: 104px;
-      padding: 8px 14px;
-      border: 0;
-      border-radius: 9px;
-      background: none;
-      font: inherit;
-      font-size: 0.875rem;
-      font-weight: 600;
-      line-height: 1.2;
-      color: var(--ink-soft);
-      cursor: pointer;
-      transition: background-color 0.15s, color 0.15s;
-    }
-    .stays button b { font-size: 1.0625rem; font-weight: 700; color: var(--ink); }
-    .stays button:hover { color: var(--ink); }
-    .stays button[aria-selected="true"] { background: var(--charcoal); color: rgba(255, 255, 255, 0.72); }
-    .stays button[aria-selected="true"] b { color: var(--white); }
-
     .receipt {
       --edge: 10px;
       position: relative;
       width: 100%;
       max-width: 400px;
-      min-height: 452px;
       padding: 26px 26px calc(26px + var(--edge));
       background: var(--white);
       filter: drop-shadow(0 1px 1px rgba(29, 33, 36, 0.08)) drop-shadow(0 18px 22px rgba(29, 33, 36, 0.14));
@@ -101,7 +70,7 @@
     .r-brand { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
     .r-stay { margin-top: 4px; font-size: 0.875rem; color: var(--ink-soft); }
 
-    .r-lines { list-style: none; padding: 8px 0; min-height: 236px; }
+    .r-lines { list-style: none; padding: 8px 0; }
     .r-line {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto 34px;
@@ -119,9 +88,6 @@
     .r-line[data-kind="complaint"] .r-amt { color: var(--orange); }
 
     .r-foot { padding-top: 12px; border-top: 1.5px dashed var(--line-strong); }
-    .r-row { display: flex; justify-content: space-between; gap: 16px; font-size: 0.9375rem; color: var(--ink-soft); }
-    .r-row + .r-row { margin-top: 4px; }
-    .r-row.r-cap { color: var(--red); font-weight: 600; }
     .r-total {
       display: flex;
       justify-content: space-between;
@@ -133,36 +99,11 @@
     }
     .r-note { margin-top: 10px; font-size: 0.875rem; line-height: 1.45; color: var(--ink-soft); text-align: center; text-wrap: balance; }
 
-    /* The rubber stamp on the capped stay */
-    .stamp {
-      position: absolute;
-      left: 50%;
-      bottom: 84px;
-      margin-left: -48px;
-      padding: 6px 12px 5px;
-      border: 2.5px solid var(--red);
-      border-radius: 6px;
-      color: var(--red);
-      font-size: 0.875rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      line-height: 1.1;
-      text-align: center;
-      transform: rotate(-9deg) scale(1);
-      opacity: 0.88;
-      mix-blend-mode: multiply;
-      transition: transform 0.28s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s;
-    }
-    .stamp small { display: block; font-size: 0.6875rem; letter-spacing: 0.06em; font-weight: 700; }
-    .stamp[hidden] { display: block; opacity: 0; transform: rotate(-9deg) scale(1.6); pointer-events: none; }
-
     /* Lines print in one by one */
     .js .r-line { opacity: 0; transform: translateY(-4px); transition: opacity 0.25s, transform 0.25s; }
     .js .r-line.is-in { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) {
       .js .r-line { opacity: 1; transform: none; transition: none; }
-      .stamp { transition: none; }
     }
 
     /* ───── The price list ───── */
@@ -288,9 +229,7 @@
     }
     @media (max-width: 640px) {
       .counter { padding: 24px 12px 32px; margin: 0 -8px; }
-      .stays button { min-width: 0; padding: 8px 10px; }
-      .receipt { padding: 22px 18px calc(22px + var(--edge)); min-height: 0; transform: none; }
-      .r-lines { min-height: 0; }
+      .receipt { padding: 22px 18px calc(22px + var(--edge)); transform: none; }
       .item { padding: 24px 0; }
       .item-cap { padding: 24px 20px; }
       .item-cost { font-size: 1.875rem; }
@@ -339,29 +278,22 @@
         </div>
 
         <div class="counter">
-          <div class="stays" role="tablist" aria-label="Example reservations">
-            <button type="button" role="tab" id="tab-quiet" aria-selected="true" aria-controls="receipt" data-stay="quiet">Good stay<b>€0</b></button>
-            <button type="button" role="tab" id="tab-questions" aria-selected="false" aria-controls="receipt" data-stay="questions" tabindex="-1">A few questions<b>€2</b></button>
-            <button type="button" role="tab" id="tab-rough" aria-selected="false" aria-controls="receipt" data-stay="rough" tabindex="-1">Troublesome stay<b>€15</b></button>
-          </div>
-
-          <article class="receipt" id="receipt" role="tabpanel" aria-labelledby="tab-quiet" aria-live="polite">
+          <article class="receipt" aria-label="Example bill for one reservation">
             <header class="r-head">
               <p class="r-brand">Flixbnb co-host</p>
-              <p class="r-stay">Reservation <span data-r="ref">#4821</span> · <span data-r="stay">Sea View Apartment, 3 nights</span></p>
+              <p class="r-stay">Reservation #4822 · Old Town Loft, 4 nights</p>
             </header>
-            <ul class="r-lines" data-r="lines">
-              <li class="r-line is-in" data-kind="free"><span>Check-in details sent</span><span class="r-amt">€0</span></li>
-              <li class="r-line is-in" data-kind="free"><span>Cleaner confirmed for checkout</span><span class="r-amt">€0</span></li>
-              <li class="r-line is-in" data-kind="free"><span><q>Thank you, the place was perfect!</q></span><span class="r-amt">€0</span></li>
+            <ul class="r-lines">
+              <li class="r-line" data-kind="free"><span>Check-in details sent</span><span class="r-amt">€0</span></li>
+              <li class="r-line" data-kind="question"><span>“Where can we eat the best food?”</span><span class="r-amt">€1</span><span class="r-kind">Question</span></li>
+              <li class="r-line" data-kind="complaint"><span>“The Wi-Fi is down.”</span><span class="r-amt">€2</span><span class="r-kind">Complaint</span></li>
+              <li class="r-line" data-kind="question"><span>“Is there parking nearby?”</span><span class="r-amt">€1</span><span class="r-kind">Question</span></li>
+              <li class="r-line" data-kind="free"><span>Cleaner confirmed for checkout</span><span class="r-amt">€0</span></li>
             </ul>
             <footer class="r-foot">
-              <div class="r-row" data-r="subrow" hidden><span>Subtotal</span><span data-r="sub"></span></div>
-              <div class="r-row r-cap" data-r="caprow" hidden><span>Max per reservation</span><span data-r="cap"></span></div>
-              <div class="r-total"><span>You pay</span><span data-r="total">€0</span></div>
-              <p class="r-note" data-r="note">No issues, nothing to pay. Your co-host was there the whole time.</p>
+              <div class="r-total"><span>You pay</span><span data-total-count>€4</span></div>
+              <p class="r-note">A few issues during the stay, all handled.</p>
             </footer>
-            <div class="stamp" data-r="stamp" hidden>Capped<small>at €15</small></div>
           </article>
         </div>
       </div>
@@ -549,128 +481,25 @@
   <script>
     document.documentElement.classList.add('js');
 
-    // The receipt: three example reservations, printed line by line.
+    // The receipt prints line by line, and the total counts up, when it comes into view.
     (function () {
-      const stays = {
-        quiet: {
-          ref: '#4821', stay: 'Sea View Apartment, 3 nights',
-          lines: [
-            ['free', 'Check-in details sent', 0],
-            ['free', 'Cleaner confirmed for checkout', 0],
-            ['free', '“Thank you, the place was perfect!”', 0]
-          ],
-          note: 'No issues, nothing to pay. Your co-host was there the whole time.'
-        },
-        questions: {
-          ref: '#4822', stay: 'Old Town Loft, 4 nights',
-          lines: [
-            ['free', 'Check-in details sent', 0],
-            ['question', '“Where can we eat the best food?”', 1],
-            ['question', '“Is there parking nearby?”', 1],
-            ['free', 'Cleaner confirmed for checkout', 0]
-          ],
-          note: 'Two questions, answered within minutes.'
-        },
-        rough: {
-          ref: '#4823', stay: 'Garden House, 5 nights',
-          lines: [
-            ['question', '“Where do we get the keys?”', 1],
-            ['complaint', '“The Wi-Fi is down.”', 2],
-            ['question', '“Is there parking nearby?”', 1],
-            ['question', '“How does the heating work?”', 1],
-            ['question', '“Can we get extra towels?”', 1],
-            ['complaint', '“I want to leave and get a refund.”', 10]
-          ],
-          note: 'A rough stay, made right. You never pay more than €15.'
-        }
-      };
-      const CAP = 15;
-      const receipt = document.getElementById('receipt');
-      const $ = k => receipt.querySelector('[data-r="' + k + '"]');
-      const tabs = [...document.querySelectorAll('.stays [role="tab"]')];
+      const receipt = document.querySelector('.receipt');
+      if (!receipt) return;
+      const lines = [...receipt.querySelectorAll('.r-line')];
+      const total = receipt.querySelector('[data-total-count]');
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let timers = [];
-      let auto = null;
-
-      function show(key) {
-        const s = stays[key];
-        timers.forEach(clearTimeout); timers = [];
-        tabs.forEach(t => {
-          const on = t.dataset.stay === key;
-          t.setAttribute('aria-selected', on);
-          t.tabIndex = on ? 0 : -1;
-          if (on) receipt.setAttribute('aria-labelledby', t.id);
-        });
-        $('ref').textContent = s.ref;
-        $('stay').textContent = s.stay;
-        const list = $('lines');
-        list.innerHTML = '';
-        $('stamp').hidden = true;
-        $('subrow').hidden = true;
-        $('caprow').hidden = true;
-        $('note').textContent = s.note;
-        let sum = 0;
-        $('total').textContent = '€0';
-
-        s.lines.forEach(([kind, text, amt], i) => {
-          const li = document.createElement('li');
-          li.className = 'r-line';
-          li.dataset.kind = kind;
-          const label = kind === 'question' ? 'Question' : kind === 'complaint' ? 'Complaint' : '';
-          li.innerHTML = '<span></span><span class="r-amt">€' + amt + '</span>' + (label ? '<span class="r-kind">' + label + '</span>' : '');
-          li.firstChild.textContent = text;
-          list.append(li);
-          const step = () => {
-            li.classList.add('is-in');
-            sum += amt;
-            $('total').textContent = '€' + Math.min(sum, CAP);
-          };
-          if (still) step(); else timers.push(setTimeout(step, 180 + i * 380));
-        });
-
-        const total = s.lines.reduce((a, l) => a + l[2], 0);
-        const finish = () => {
-          $('total').textContent = '€' + Math.min(total, CAP);
-          if (total > CAP) {
-            $('sub').textContent = '€' + total;
-            $('cap').textContent = '−€' + (total - CAP);
-            $('subrow').hidden = false;
-            $('caprow').hidden = false;
-            $('stamp').hidden = false;
-          }
-        };
-        if (still) finish(); else timers.push(setTimeout(finish, 180 + s.lines.length * 380 + 250));
-      }
-
-      function pick(key, byHand) {
-        if (byHand && auto) { clearInterval(auto); auto = null; }
-        show(key);
-      }
-
-      tabs.forEach((t, i) => {
-        t.addEventListener('click', () => pick(t.dataset.stay, true));
-        t.addEventListener('keydown', e => {
-          const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-          if (!d) return;
-          e.preventDefault();
-          const next = tabs[(i + d + tabs.length) % tabs.length];
-          next.focus();
-          pick(next.dataset.stay, true);
-        });
-      });
-
-      // Play the three stays in turn while the receipt is on screen, until someone picks one.
-      const order = ['quiet', 'questions', 'rough'];
-      let at = 0;
-      show(order[0]);
-      if (!still && 'IntersectionObserver' in window) {
-        new IntersectionObserver(([e]) => {
-          if (e.isIntersecting && auto === null && !receipt.dataset.manual) {
-            auto = setInterval(() => { at = (at + 1) % order.length; show(order[at]); }, 5200);
-          } else if (!e.isIntersecting && auto) { clearInterval(auto); auto = null; }
-        }, { threshold: 0.4 }).observe(receipt);
-        tabs.forEach(t => t.addEventListener('click', () => { receipt.dataset.manual = '1'; }));
-      }
+      if (still || !('IntersectionObserver' in window)) { lines.forEach(l => l.classList.add('is-in')); return; }
+      total.textContent = '€0';
+      let sum = 0;
+      new IntersectionObserver(([e], obs) => {
+        if (!e.isIntersecting) return;
+        obs.disconnect();
+        lines.forEach((li, i) => setTimeout(() => {
+          li.classList.add('is-in');
+          sum += Number(li.querySelector('.r-amt').textContent.replace('€', ''));
+          total.textContent = '€' + sum;
+        }, 250 + i * 420));
+      }, { threshold: 0.35 }).observe(receipt);
     })();
 
     // What would your month cost?
