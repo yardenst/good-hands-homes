@@ -21,8 +21,22 @@
     .r-amt, .r-total, .r-row, .item-cost, .step output, .calc-total output, .stays b { font-variant-numeric: tabular-nums; }
     .r-row[hidden] { display: none; }
 
-    .hero h1 .price { color: var(--ink-faint); font-weight: 560; }
-    .hero h1 .free { color: var(--red); }
+    /* Hero: the two prices that matter, side by side */
+    .tags { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 32px; max-width: 30em; }
+    .tag-price {
+      display: grid;
+      gap: 6px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+    }
+    .tag-price b { font-size: clamp(2.25rem, 3.4vw, 3rem); font-weight: 740; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .tag-price b small { font-size: 0.4em; font-weight: 650; letter-spacing: 0; margin-right: 2px; vertical-align: 0.5em; }
+    .tag-price span { font-size: 0.9375rem; font-weight: 600; color: var(--ink-soft); line-height: 1.3; }
+    .tag-good { background: var(--red-pale); border-color: transparent; }
+    .tag-good b { color: var(--red); }
+    .tag-rough b { color: var(--ink); }
+    .hero .tags + .lede { margin-top: 24px; }
 
     /* The receipt: one reservation, one bill */
     .counter {
@@ -311,9 +325,12 @@
     <section class="hero" id="top">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="kicker">The pay-as-you-go co-host</p>
-          <h1><span class="line">Quiet stay? <span class="free">€0.</span></span> <span class="line">A question? <span class="price">€1.</span></span> <span class="line">A complaint? <span class="price">€2–10.</span></span> <span class="h1-you">Never more than €15 a reservation.</span></h1>
-          <p class="lede">A co-host who handles all your guest communication, phone calls included, and is always there for your cleaners. You pay per reservation, only for the issues we handle. Keep your place in good shape, and <strong class="hl">your host is almost free</strong>.</p>
+          <h1><span class="line">A real human <span class="nowrap">co-host.</span></span> <span class="h1-you">Pay as you go.</span></h1>
+          <div class="tags" role="list">
+            <div class="tag-price tag-good" role="listitem"><b>€0</b><span>A good, normal stay</span></div>
+            <div class="tag-price tag-rough" role="listitem"><b><small>up to</small> €15</b><span>A very troublesome stay</span></div>
+          </div>
+          <p class="lede">Real people answer your guests and your cleaners, by message and by phone, day and night. You pay per reservation, only for the issues we handle.</p>
           <div class="actions">
             <a href="mailto:hello@flixbnb.com?subject=Pay-as-you-go%20co-host" class="btn" data-lead="payg">Get your co-host</a>
             <a href="mailto:hello@flixbnb.com?subject=Schedule%20a%20call" class="btn btn-ghost" data-lead="call">Schedule a call</a>
@@ -323,9 +340,9 @@
 
         <div class="counter">
           <div class="stays" role="tablist" aria-label="Example reservations">
-            <button type="button" role="tab" id="tab-quiet" aria-selected="true" aria-controls="receipt" data-stay="quiet">Quiet stay<b>€0</b></button>
+            <button type="button" role="tab" id="tab-quiet" aria-selected="true" aria-controls="receipt" data-stay="quiet">Good stay<b>€0</b></button>
             <button type="button" role="tab" id="tab-questions" aria-selected="false" aria-controls="receipt" data-stay="questions" tabindex="-1">A few questions<b>€2</b></button>
-            <button type="button" role="tab" id="tab-rough" aria-selected="false" aria-controls="receipt" data-stay="rough" tabindex="-1">Rough stay<b>€15</b></button>
+            <button type="button" role="tab" id="tab-rough" aria-selected="false" aria-controls="receipt" data-stay="rough" tabindex="-1">Troublesome stay<b>€15</b></button>
           </div>
 
           <article class="receipt" id="receipt" role="tabpanel" aria-labelledby="tab-quiet" aria-live="polite">
