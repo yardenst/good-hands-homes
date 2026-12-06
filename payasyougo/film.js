@@ -1,4 +1,4 @@
-// flixbnb.com/payasyougo: the pay-as-you-go co-host in 40 seconds, a hand-drawn paper-collage film.
+// flixbnb.com/payasyougo: the pay-as-you-go co-host in 45 seconds, a hand-drawn paper-collage film.
 // Built on the main site's film engine (../film.js): same paper, ink, music instruments and player.
 // Everything is drawn live on a canvas, and the soundtrack is synthesized in the browser,
 // scheduled a fraction of a second ahead of the drawing so the two stay in sync.
@@ -9,7 +9,7 @@
   if (!root) return;
   const canvas = root.querySelector('canvas');
   const ctx = canvas.getContext('2d');
-  const W = 1280, H = 720, DUR = 43, MUSIC_END = 41;
+  const W = 1280, H = 720, DUR = 46, MUSIC_END = 44;
 
   /* ───────────── Small helpers ───────────── */
   function rng(seed) {
@@ -55,61 +55,57 @@
   };
 
   /* ───────────── The timeline (shared by the drawing and the soundtrack) ───────────── */
-  const NOTIFS = [
-    { t: 1.4, x: 930, y: 232, rot: -0.05, text: "Where's the best food?", c: 'aegean' },
-    { t: 1.9, x: 350, y: 220, rot: 0.04, text: 'The Wi-Fi is down!', c: 'pink' },
-    { t: 2.4, x: 1010, y: 340, rot: 0.06, text: 'Is there parking?', c: 'aegean' },
-    { t: 2.85, x: 330, y: 330, rot: -0.04, text: 'Can we check in early?', c: 'green' },
-    { t: 3.3, x: 985, y: 448, rot: -0.07, text: 'No hot water!!', c: 'pink' },
-    { t: 3.7, x: 315, y: 440, rot: 0.05, text: 'Extra towels please', c: 'green' },
-    { t: 4.1, x: 640, y: 214, rot: -0.09, text: 'Hello???', c: 'aegean' },
-    { t: 4.5, x: 1040, y: 560, rot: 0.08, text: 'I want a refund.', c: 'pink' },
-    { t: 4.85, x: 330, y: 556, rot: 0.07, text: 'Call me back!', c: 'pink' },
-    { t: 5.2, x: 1090, y: 150, rot: -0.06, text: 'Hello?????', c: 'pink' }
-  ];
+  // 1. Quiet times cost nothing   2. Improve the place, pay less   3. Big trouble: as many people as it
+  // takes, never more than €15   4. The end card
+  const NOTIFS = []; // the building's windows stay dark: an empty low season
   const T = {
-    rip: 7.0,
-    cohost: 7.5,
-    human: [9.3, 9.42, 9.54, 9.66, 9.78],
-    ask: [10.0, 10.7, 11.4, 12.1],
-    ans: [10.45, 11.15, 11.85, 12.75],
-    cover1: 15.0,
-    good: [16.0, 16.5, 17.0],
-    goodTotal: 17.5,
-    zero: 18.9,
-    cover2: 23.0,
-    tags: [23.8, 25.4],
-    rough: [24.0, 24.6, 25.6, 26.2, 26.9, 27.6],
-    cap: 29.4,
-    cover3: 34.0,
-    pay: Array.from({ length: 13 }, (_, i) => 35.9 + i * 0.09),
-    end: 37.3,
-    logo: 37.8,
-    url: 38.2,
-    button: 38.7,
-    circle: 39.3
+    cal: 0.6, nob: 1.7, bill: 3.0, tear: 5.2, rcIn: 5.9, q: [6.5, 6.9], qTotal: 7.2, zero: 7.7,
+    cover1: 10.0,
+    m1: [10.9, 11.3, 11.7, 12.1, 12.5], m1Total: 12.9, fixIn: 13.2, fix: [13.7, 14.4, 15.1],
+    m2In: 15.6, m2: [16.1, 16.5], m2Total: 16.9, arrow: 17.4, smaller: 17.6,
+    cover2: 20.4,
+    clock: 20.9, trouble: [21.2, 21.7, 22.2], many: 23.0, crew: [23.6, 24.2, 24.8, 25.4], back: [25.9, 26.05, 26.2],
+    fixed: 26.8, thanks: 27.2,
+    cover3: 28.4, capIn: 28.6, capLines: [29.3, 29.9, 30.5], cap: 31.3,
+    cover4: 35.0,
+    tags: [35.5, 35.9, 36.3], human: 36.6,
+    pay: Array.from({ length: 13 }, (_, i) => 37.3 + i * 0.09),
+    end: 38.7, logo: 39.2, url: 39.6, button: 40.1, circle: 40.7
   };
   const SHAKES = [T.zero, T.cap, T.end];
 
-  const ASKS = [
-    { text: "Where's the best food?", c: 'aegean', pill: 'Answered' },
-    { text: 'The Wi-Fi is down!', c: 'pink', pill: 'Answered' },
-    { text: 'I want a refund.', c: 'pink', pill: 'Answered' },
-    { text: 'Guest calling…', c: 'pink', pill: 'Picked up', call: true }
+  const QUIET = [
+    { text: 'No reservations', amt: 0 },
+    { text: 'Co-host on standby', amt: 0 }
+  ].map((l, i) => Object.assign(l, { t: T.q[i] }));
+  const MONTH1 = [
+    { text: '“What\'s the Wi-Fi password?”', kind: 'Question', amt: 1 },
+    { text: '“There are no towels!”', kind: 'Complaint', amt: 2 },
+    { text: '“How does the heater work?”', kind: 'Question', amt: 1 },
+    { text: '“The Wi-Fi is down again.”', kind: 'Complaint', amt: 3 },
+    { text: '“Any extra towels?”', kind: 'Complaint', amt: 2 }
+  ].map((l, i) => Object.assign(l, { t: T.m1[i] }));
+  const FIXES = ['New Wi-Fi router', 'Towels in every room', 'A house guide'];
+  const MONTH2 = [
+    { text: '“What time is check-out?”', kind: 'Question', amt: 1 },
+    { text: '“Can we check in late?”', kind: 'Question', amt: 1 }
+  ].map((l, i) => Object.assign(l, { t: T.m2[i] }));
+  const TROUBLE = [
+    { t: T.trouble[0], x: 340, y: 178, rot: -0.05, text: 'Water everywhere!!', c: 'pink' },
+    { t: T.trouble[1], x: 560, y: 262, rot: 0.05, text: 'Fix it NOW!', c: 'pink' },
+    { t: T.trouble[2], x: 420, y: 340, rot: -0.03, text: "I'm leaving 1 star!", c: 'pink' }
   ];
-  const GOOD = [
-    { text: 'Check-in details sent', amt: 0 },
-    { text: 'Cleaner confirmed', amt: 0 },
-    { text: '“Thank you, it was perfect!”', amt: 0 }
-  ].map((l, i) => Object.assign(l, { t: T.good[i] }));
-  const ROUGH = [
-    { text: '“Where\'s the best food?”', kind: 'Question', amt: 1 },
-    { text: '“Is there parking?”', kind: 'Question', amt: 1 },
-    { text: '“The Wi-Fi is down.”', kind: 'Complaint', amt: 2 },
-    { text: '“Extra towels, please?”', kind: 'Question', amt: 1 },
-    { text: '“I want to leave. Refund!”', kind: 'Complaint', amt: 10 },
-    { text: '“Can we check out late?”', kind: 'Question', amt: 1 }
-  ].map((l, i) => Object.assign(l, { t: T.rough[i] }));
+  const CREW = [
+    { x: 600, label: 'Calls the plumber' },
+    { x: 770, label: 'Calms the guest' },
+    { x: 940, label: 'Talks to Airbnb' },
+    { x: 1110, label: 'Finds a backup flat' }
+  ];
+  const CAPL = [
+    { text: '“Water everywhere!”', kind: 'Complaint', amt: 10 },
+    { text: '“Where do we sleep tonight?”', kind: 'Complaint', amt: 6 },
+    { text: '“The floor is still wet.”', kind: 'Complaint', amt: 4 }
+  ].map((l, i) => Object.assign(l, { t: T.capLines[i] }));
   const sumAt = (lines, t) => lines.reduce((s, l) => s + (t >= l.t + 0.12 ? l.amt : 0), 0);
 
   /* ───────────── Paper ───────────── */
@@ -591,21 +587,7 @@
     });
   }
 
-  /* ───────────── Scene 1: guests always need something ───────────── */
-  function drawChaos(t) {
-    ctx.drawImage(PAPER, 0, 0, W, H);
-    moonAndStars(t); // day and night
-    building(175, 735, pop(t, 0.5, 0.4), t);
-    host(640, 470, pop(t, 0.8, 0.4), t > 3 ? 'stressed' : 'neutral', t, { phone: true, buzz: buzzAt(t), scribble: t > 4.6 });
-    NOTIFS.forEach((n, i) => notif(n, i, t));
-    const out1 = P(t, 5.2, 0.25);
-    if (out1 < 1) {
-      ctx.save(); ctx.globalAlpha = 1 - out1;
-      caption('cap1', 'Guests always need something.', 640, 96, 52, C.ink, C.white, 0.2, t);
-      ctx.restore();
-    }
-    if (t > 5.35) caption('cap2', 'Day and night.', 640, 96, 60, C.pink, C.white, 5.35, t);
-  }
+  /* ───────────── Shared bits ───────────── */
   function caption(key, text, cx, cy, size, color, bg, t0, t) {
     const s = pop(t, t0, 0.3);
     if (s <= 0) return;
@@ -619,52 +601,44 @@
     ctx.restore();
     hand(text, cx, cy, size, color, { align: 'center', p: easeOut(P(t, t0 + 0.12, 0.25 + text.length * 0.025)) });
   }
-
-  /* ───────────── Scene 2: meet your co-host, a real human ───────────── */
-  function askBubble(a, i, x, y, t) {
-    const s = pop(t, T.ask[i], 0.3);
-    if (s <= 0) return;
-    ctx.font = HAND(700, 26);
-    const w = Math.round(ctx.measureText(a.text).width + 74), h = 58;
-    const done = t >= T.ans[i];
-    ctx.save(); ctx.translate(x + w / 2, y); ctx.rotate([-0.03, 0.02, -0.02, 0.025][i]); ctx.scale(s, s);
-    piece('ask' + i, () => roundPoly(w, h, 16), C.white, { rough: 1.3, shadowA: 0.3 });
-    dot(-w / 2 + 28, 0, 10, done ? C.greenLight : C[a.c]);
-    if (a.call) { // the dot rings while the guest is calling
-      const ring = done ? 0 : (t * 2.4) % 1;
-      if (!done) ink(ellPts(-w / 2 + 28, 0, 10 + ring * 16, 10 + ring * 16, 640, 0, 18), { color: C.pink, width: 2.5, seed: 641, alpha: 1 - ring });
-    }
-    ctx.fillStyle = C.ink; ctx.font = HAND(700, 26); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.fillText(a.text, -w / 2 + 50, 3);
+  // a caption that fades out when the next one arrives
+  function captionUntil(key, text, cx, cy, size, color, bg, t0, tOut, t) {
+    const out = tOut ? P(t, tOut - 0.25, 0.25) : 0;
+    if (out >= 1) return;
+    ctx.save(); ctx.globalAlpha = 1 - out;
+    caption(key, text, cx, cy, size, color, bg, t0, t);
     ctx.restore();
-    const ps = pop(t, T.ans[i], 0.3);
-    if (ps > 0) {
-      ctx.save(); ctx.translate(x + w + 92, y + 2); ctx.rotate(-0.05); ctx.scale(ps, ps);
-      piece('pill' + i, () => roundPoly(158, 42, 20), C.greenPale, { rough: 0.8, shadowA: 0.25 });
-      ink([[-58, 0], [-52, 7], [-40, -7]], { color: C.green, width: 3.5, seed: 650 + i });
-      ctx.font = SANS(700, 20); ctx.fillStyle = C.green; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(a.pill, 12, 1);
-      ctx.restore();
-    }
   }
-  function drawCohost(t) {
-    ctx.drawImage(NAVY, 0, 0, W, H);
-    [[90, 70], [1210, 640], [1130, 80], [60, 420], [560, 46], [760, 690]].forEach(([sx, sy], i) => {
-      if (t > 7.8 + i * 0.1) star(sx, sy, 6 + 2 * Math.sin(t * 4 + i), 160 + i * 2, 'rgba(255,255,255,0.35)');
-    });
-    hand('Meet your co-host.', 640, 104, 54, C.white, { align: 'center', p: easeOut(P(t, 7.7, 0.9)) });
-    host(960, 438, 1.02 * easeOutBack(P(t, T.cohost, 0.5)), 'happy', t, { headset: true, body: C.yellow, sleeve: C.yellowDark });
-    ASKS.forEach((a, i) => askBubble(a, i, 96, 236 + i * 92, t));
-    // "A real HUMAN": handwriting, then ransom-note letters
-    hand('A real', 96, 646, 58, C.white, { p: easeOut(P(t, 8.9, 0.35)) });
-    ransom('HUMAN', 540, 626, 74, T.human, t, 13);
-    if (t > T.human[4] + 0.15) [[300, 560], [610, 566], [640, 690]].forEach(([sx, sy], i) => {
-      const s = pop(t, T.human[4] + 0.15 + i * 0.1, 0.3);
-      ctx.save(); ctx.translate(sx, sy); ctx.scale(s, s); star(0, 0, 11, 660 + i * 2, C.greenLight); ctx.restore();
-    });
+  // draw a receipt scaled down around its own centre
+  function smallReceipt(key, cx, cy, k, sub, lines, t, o) {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
+    receipt(key, 0, 0, sub, lines, t, o);
+    ctx.restore();
+  }
+  function pill(key, text, x, y, s, bg, fg, size = 20, tick = true) {
+    if (s <= 0) return;
+    ctx.font = SANS(700, size);
+    const w = ctx.measureText(text).width + (tick ? 58 : 34), h = size * 2.1;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.03); ctx.scale(s, s);
+    piece(key, () => roundPoly(w, h, h / 2), bg, { rough: 0.8, shadowA: 0.25 });
+    if (tick) ink([[-w / 2 + 16, 0], [-w / 2 + 22, 7], [-w / 2 + 34, -7]], { color: fg, width: 3.5, seed: strHash(key) % 90 });
+    ctx.font = SANS(700, size); ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, tick ? 12 : 0, 1);
+    ctx.restore();
+  }
+  function snow(t, alpha = 1) {
+    const r = rng(515);
+    ctx.save(); ctx.globalAlpha = alpha;
+    for (let i = 0; i < 70; i++) {
+      const x0 = r() * W, sp = 26 + r() * 40, ph = r() * H, sz = 2 + r() * 4;
+      const y = (ph + t * sp) % (H + 20) - 10, x = x0 + Math.sin(t * 0.8 + i) * 14;
+      dot(x, y, sz, 'rgba(255,255,255,0.95)');
+      ctx.beginPath(); ctx.arc(x, y, sz, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(29,33,36,0.12)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.restore();
   }
 
-  /* ───────────── The receipt (scenes 3 and 4) ───────────── */
+  /* ───────────── The receipt ───────────── */
   function receipt(key, cx, cy, sub, lines, t, o = {}) {
     const w = 480, lh = 50, top = 112, h = top + lines.length * lh + 116;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(o.rot || -0.02);
@@ -730,119 +704,249 @@
     if (f >= 1 && o.splats !== false) splats(cx, cy, t, t0, seed + 3, o.splat || 'rgba(158,43,30,0.4)', 14, size * 1.4);
   }
 
-  /* ───────────── Scene 3: a good, normal stay costs €0 ───────────── */
-  function drawGood(t) {
-    ctx.drawImage(PAPER, 0, 0, W, H);
-    const rx = lerp(-420, 400, easeOutBack(P(t, 15.3, 0.65)));
-    receipt('rc-good', rx, 360, 'Sea View Apartment · 3 nights', GOOD, t, { total: '€0', totalColor: C.green, totalAt: T.goodTotal });
-    tape(rx - 160, 360 - 214, 90, -0.5, 41); tape(rx + 170, 360 - 214, 90, 0.45, 42);
-    hand('A good, normal stay?', 920, 196, 54, C.ink, { align: 'center', p: easeOut(P(t, 15.6, 0.9)) });
-    hand('You pay nothing.', 920, 598, 52, C.green, { align: 'center', p: easeOut(P(t, 17.6, 0.7)) });
-    ink([[790, 618], [880, 613], [970, 619], [1050, 614]], { color: C.greenLight, width: 7, seed: 720, p: easeOut(P(t, 18.3, 0.35)) });
-    rubber('€0', 920, 392, t, T.zero, C.green, 170, -0.1, 730, { round: true, splat: 'rgba(158,43,30,0.35)' });
-    if (t > T.zero + 0.1) confetti(t, T.zero + 0.05, 920, 392);
-  }
-
-  /* ───────────── Scene 4: questions €1, complaints €2–10, never more than €15 ───────────── */
-  function priceTag(key, label, price, x, y, t, t0, bg, fg, rot) {
-    const s = pop(t, t0, 0.35);
+  /* ───────────── Scene 1: low season, empty calendar, you pay nothing ───────────── */
+  function calendar(x, y, s, t) {
     if (s <= 0) return;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
-    piece(key, () => roundPoly(236, 92, 16), bg, { rough: 1.2, shadowA: 0.2 });
-    tape(0, -44, 70, rot * -2, strHash(key) % 50);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.font = SANS(600, 20); ctx.fillStyle = fg; ctx.fillText(label, 0, -8);
-    ctx.font = SANS(800, 34); ctx.fillText(price, 0, 30);
+    const w = 380, h = 340;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.03); ctx.scale(s, s);
+    piece('cal', () => rect(w, h), C.white, { rough: 1, shadowA: 0.25 });
+    ctx.save(); ctx.translate(0, -h / 2 + 32); piece('cal-top', () => rect(w, 64), C.aegean, { rough: 1, shadow: false }); ctx.restore();
+    ctx.font = SANS(800, 26); ctx.fillStyle = C.white; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '4px';
+    ctx.fillText('JANUARY', 0, -h / 2 + 34);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    [-120, 120].forEach((rx, i) => ink([[rx, -h / 2 - 14], [rx, -h / 2 + 14]], { color: C.ink, width: 6, seed: 500 + i }));
+    const gx = -w / 2 + 22, gy = -h / 2 + 82, cw = (w - 44) / 7, rh = 46;
+    ctx.save(); ctx.strokeStyle = 'rgba(29,33,36,0.16)'; ctx.lineWidth = 1.5;
+    for (let r = 0; r <= 5; r++) { ctx.beginPath(); ctx.moveTo(gx, gy + r * rh); ctx.lineTo(gx + cw * 7, gy + r * rh); ctx.stroke(); }
+    for (let c = 0; c <= 7; c++) { ctx.beginPath(); ctx.moveTo(gx + c * cw, gy); ctx.lineTo(gx + c * cw, gy + 5 * rh); ctx.stroke(); }
+    ctx.restore();
+    ctx.font = SANS(600, 13); ctx.fillStyle = C.soft; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    for (let d = 1; d <= 31; d++) { const k = d + 2; ctx.fillText(String(d), gx + (k % 7) * cw + 5, gy + Math.floor(k / 7) * rh + 4); }
+    // "No bookings" scrawled across the empty month
+    hand('No bookings', 0, 60, 52, C.pink, { align: 'center', p: easeOut(P(t, T.nob, 0.6)) });
+    ink([[-150, 80], [-50, 86], [60, 78], [150, 84]], { color: C.pink, width: 5, seed: 510, p: easeOut(P(t, T.nob + 0.5, 0.3)) });
     ctx.restore();
   }
-  function drawRough(t) {
-    ctx.drawImage(PAPER, 0, 0, W, H);
-    const n = sumAt(ROUGH, t), capped = t >= T.cap;
-    const rx = lerp(-440, 380, easeOutBack(P(t, 23.3, 0.6)));
-    receipt('rc-rough', rx, 360, 'Garden House · 5 nights', ROUGH, t, {
-      rot: 0.015, total: '€' + (capped ? 15 : n), totalColor: capped ? C.green : C.ink, totalAt: T.rough[0],
-      after: (w, h, ty) => rubber('MAX €15', -10, ty - 140, t, T.cap, C.green, 54, -0.14, 760, { splat: 'rgba(158,43,30,0.3)' })
+  // The monthly bill drops in, then tears in two and falls away
+  function bill(t) {
+    if (t < T.bill) return;
+    const w = 400, h = 250;
+    const drop = easeOutBack(P(t, T.bill, 0.5));
+    const cx = 610, cy = lerp(-240, 380, drop);
+    const face = () => {
+      piece('bill', () => rect(w, h), C.pinkPale, { rough: 1.2, shadowA: 0.3 });
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.ink;
+      ctx.font = SANS(800, 21);
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+      ctx.fillText('MONTHLY CO-HOST FEE', 0, -h / 2 + 44);
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+      ctx.font = HAND(700, 34); ctx.fillText('Due every month.', 0, -10);
+      ctx.fillStyle = C.pink; ctx.fillText('Busy or not.', 0, 40);
+      ctx.font = SANS(800, 30); ctx.fillStyle = C.pink; ctx.save(); ctx.translate(120, 92); ctx.rotate(-0.18);
+      ctx.strokeStyle = C.pink; ctx.lineWidth = 4; ctx.strokeRect(-48, -22, 96, 44); ctx.fillText('DUE', 0, 2); ctx.restore();
+    };
+    if (t < T.tear) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(0.05); face(); ctx.restore();
+      return;
+    }
+    const e = easeIn(P(t, T.tear, 0.85));
+    if (e >= 1) return;
+    [-1, 1].forEach(dir => {
+      ctx.save();
+      ctx.translate(cx + dir * e * 260, cy + e * 520); ctx.rotate(0.05 + dir * e * 0.7);
+      ctx.beginPath();
+      const r = rng(520), zz = [];
+      for (let y = -h / 2 - 10; y <= h / 2 + 10; y += 18) zz.push([(r() - 0.5) * 22, y]);
+      if (dir < 0) { ctx.moveTo(-w, -h); zz.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(-w, h); }
+      else { ctx.moveTo(w, -h); zz.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(w, h); }
+      ctx.closePath(); ctx.clip();
+      face();
+      ctx.restore();
     });
-    tape(rx - 170, 360 - 282, 90, -0.45, 43);
+  }
+  function drawQuiet(t) {
+    ctx.drawImage(PAPER, 0, 0, W, H);
+    building(150, 735, pop(t, 0.3, 0.4), t);
+    // snow on the roof
+    if (t > 0.5) { ctx.save(); ctx.translate(150, 311); piece('roof-snow', () => [[-134, 4], [-110, -14], [-40, -20], [40, -16], [112, -18], [136, 4], [100, 10], [-100, 12]], C.white, { rough: 2, shadowA: 0.12 }); ctx.restore(); }
+    calendar(610, 400, pop(t, T.cal, 0.45), t);
+    bill(t);
+    const mood = t < T.bill + 0.2 ? 'calm' : t < T.tear + 0.3 ? 'stressed' : 'happy';
+    host(1090, 470, pop(t, 0.8, 0.4), mood, t, { coffee: true });
+    // our receipt drops onto the empty month, and gets stamped €0
+    if (t > T.rcIn) {
+      const ry = lerp(-300, 420, easeOutBack(P(t, T.rcIn, 0.55)));
+      receipt('rc-quiet', 640, ry, 'January · Sea View Apartment', QUIET, t, { total: '€0', totalColor: C.green, totalAt: T.qTotal, rot: 0.02 });
+      tape(640 - 170, ry - 160, 90, -0.5, 44); tape(640 + 170, ry - 160, 90, 0.45, 45);
+    }
+    rubber('€0', 850, 520, t, T.zero, C.green, 120, -0.15, 731, { round: true, splat: 'rgba(158,43,30,0.35)' });
+    if (t > T.zero + 0.1) confetti(t, T.zero + 0.05, 850, 520);
+    snow(t);
+    captionUntil('c1a', 'Low season. Empty calendar.', 640, 92, 50, C.ink, C.white, 0.2, T.bill, t);
+    captionUntil('c1b', 'Still paying every month?', 640, 92, 50, C.pink, C.white, T.bill, T.rcIn + 0.1, t);
+    if (t > T.rcIn + 0.1) caption('c1c', 'With us, you pay nothing.', 640, 92, 52, C.green, C.white, T.rcIn + 0.1, t);
+  }
 
-    // the meter: €0 … €15, and it never goes past
-    const x0 = 760, x1 = 1140, by = 350, bw = x1 - x0;
-    const lastAdd = ROUGH.reduce((m, l) => (t >= l.t + 0.12 ? l.t + 0.12 : m), -9);
+  /* ───────────── Scene 2: make the place better, pay less ───────────── */
+  function fixList(x, y, s, t) {
+    if (s <= 0) return;
+    const w = 300, h = 290;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(0.03); ctx.scale(s, s);
+    piece('fixlist', () => rect(w, h), C.yellow, { rough: 1, shadowA: 0.22 });
+    ctx.fillStyle = 'rgba(0,0,0,0.05)'; ctx.fillRect(-w / 2 + 2, -h / 2 + 2, w - 4, 18);
+    tape(0, -h / 2 + 2, 90, -0.04, 46);
+    hand('Fix list', 0, -h / 2 + 64, 38, C.ink, { align: 'center' });
+    FIXES.forEach((f, i) => {
+      const yy = -h / 2 + 128 + i * 58;
+      ink(rect(26, 26).map(([px, py]) => [px - w / 2 + 40, py + yy - 8]), { closed: true, width: 3, seed: 530 + i });
+      ctx.font = HAND(700, 25); ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(f, -w / 2 + 66, yy - 6);
+      const p = easeOut(P(t, T.fix[i], 0.3));
+      if (p > 0) ink([[-w / 2 + 28, yy - 10], [-w / 2 + 38, yy], [-w / 2 + 58, yy - 28]], { color: C.green, width: 6, seed: 540 + i, p });
+    });
+    ctx.restore();
+  }
+  function drawBetter(t) {
+    ctx.drawImage(PAPER, 0, 0, W, H);
+    const k = 0.84;
+    const lx = lerp(-300, 250, easeOutBack(P(t, T.cover1 + 0.4, 0.6)));
+    const n1 = sumAt(MONTH1, t);
+    smallReceipt('rc-m1', lx, 390, k, 'March · Sea View Apartment', MONTH1, t, { total: '€' + n1, totalAt: T.m1[0], rot: -0.025 });
+    tape(lx - 140, 390 - 206, 80, -0.5, 47);
+    fixList(640, 370, pop(t, T.fixIn, 0.4), t);
+    if (t > T.m2In) {
+      const rx = lerp(1600, 1040, easeOutBack(P(t, T.m2In, 0.55)));
+      const n2 = sumAt(MONTH2, t);
+      smallReceipt('rc-m2', rx, 330, k, 'April · Sea View Apartment', MONTH2, t, { total: '€' + n2, totalColor: C.green, totalAt: T.m2[0], rot: 0.02 });
+      tape(rx + 140, 330 - 140, 80, 0.5, 48);
+    }
+    // a swooping arrow from the old bill to the new one: €9 → €2
+    const ap = easeOut(P(t, T.arrow, 0.6));
+    if (ap > 0) {
+      const pts = [];
+      for (let i = 0; i <= 20; i++) { const u = i / 20; pts.push([lerp(300, 1000, u), 640 + Math.sin(u * Math.PI) * 50 - u * 130]); }
+      ink(pts, { color: C.green, width: 6, seed: 550, p: ap });
+      if (ap >= 1) ink([[968, 488], [1002, 510], [972, 540]], { color: C.green, width: 6, seed: 551 });
+      if (t > T.arrow + 0.4) {
+        const s = pop(t, T.arrow + 0.4, 0.35);
+        ctx.save(); ctx.translate(640, 620); ctx.rotate(-0.06); ctx.scale(s, s);
+        piece('drop', () => roundPoly(300, 76, 20), C.white, { rough: 1, shadowA: 0.25 });
+        ctx.font = SANS(800, 44); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.green;
+        ctx.fillText('€9  →  €2', 0, 0);
+        ctx.restore();
+      }
+    }
+    captionUntil('c2a', 'Make it better…', 640, 92, 52, C.ink, C.white, T.cover1 + 0.3, T.smaller, t);
+    if (t > T.smaller) caption('c2b', 'A better place. A smaller bill.', 640, 92, 52, C.green, C.white, T.smaller, t);
+  }
+
+  /* ───────────── Scene 3: trouble at 2am, as many people as it takes ───────────── */
+  function waterSpray(t, on) {
+    // a pipe along the wall, cracked, spraying water
+    ink([[0, 236], [150, 236]], { color: '#9AA3AA', width: 22, seed: 560 });
+    ink([[150, 236], [150, 120]], { color: '#9AA3AA', width: 22, seed: 561 });
+    if (!on) { ctx.save(); ctx.translate(120, 236); piece('patch', () => rect(36, 34), C.kraft, { rough: 1 }); ctx.restore(); return; }
+    const r = rng(570);
+    for (let i = 0; i < 26; i++) {
+      const a = -0.9 + r() * 1.1, v = 200 + r() * 260, ph = (t * (0.9 + r() * 0.5) + r()) % 1;
+      const x = 120 + Math.cos(a) * v * ph, y = 230 + Math.sin(a) * v * ph + 300 * ph * ph;
+      dot(x, y, 4 + r() * 4, 'rgba(126,182,224,' + (0.9 - ph * 0.6).toFixed(2) + ')');
+    }
+  }
+  function drawTrouble(t) {
+    ctx.drawImage(NAVY, 0, 0, W, H);
+    [[1220, 60], [980, 120], [60, 640], [560, 690]].forEach(([sx, sy], i) => star(sx, sy, 6 + 2 * Math.sin(t * 4 + i), 180 + i * 2, 'rgba(255,255,255,0.3)'));
+    const fixed = t >= T.fixed;
+    // the puddle grows until the plumber is on it
+    const pw = 140 + 160 * clamp((Math.min(t, T.fixed) - 20.6) / 6);
+    ctx.save(); ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.ellipse(240, 680, pw, 34, 0, 0, Math.PI * 2); ctx.fillStyle = '#7EB6E0'; ctx.fill(); ctx.restore();
+    waterSpray(t, !fixed);
+    const tb = TROUBLE.reduce((b, n) => { const d = t - n.t; return d >= 0 && d < 0.35 ? Math.max(b, 1 - d / 0.35) : b; }, 0);
+    host(250, 480, 0.9 * pop(t, 20.7, 0.4), fixed ? 'happy' : 'stressed', t, { phone: true, buzz: fixed ? 0 : tb, body: C.greenLight, sleeve: '#C2571F', scribble: !fixed && t > 22.4 });
+    const fade = P(t, T.fixed, 0.3);
+    if (fade < 1) { ctx.save(); ctx.globalAlpha = 1 - fade; TROUBLE.forEach((n, i) => notif(n, i, t)); ctx.restore(); }
+    if (t > T.thanks) notif({ t: T.thanks, x: 360, y: 220, rot: -0.04, text: 'Thank you so much!', c: 'greenLight' }, 7, t);
+    hand('2:00 am', 60, 92, 50, C.yellow, { p: easeOut(P(t, T.clock, 0.4)) });
+    // the back row: more co-hosts keep arriving
+    T.back.forEach((bt, i) => host(690 + i * 170, 318, 0.36 * pop(t, bt, 0.35), 'calm', t + i, { headset: true, body: C.yellow, sleeve: C.yellowDark }));
+    if (t > T.back[2] + 0.2) hand('+ more', 1150, 300, 30, C.white, { align: 'center', p: easeOut(P(t, T.back[2] + 0.2, 0.4)) });
+    CREW.forEach((c, i) => {
+      host(c.x, 500, 0.52 * pop(t, T.crew[i], 0.35), 'happy', t + i * 0.7, { headset: true, body: C.yellow, sleeve: C.yellowDark });
+      pill('crew' + i, c.label, c.x, i % 2 ? 694 : 650, pop(t, T.crew[i] + 0.25, 0.3), C.greenPale, C.green, 17);
+    });
+    if (t > T.many) caption('c3', 'As many people as it takes.', 760, 100, 44, C.ink, C.white, T.many, t);
+  }
+
+  /* ───────────── Scene 3b: and never more than €15 ───────────── */
+  function drawCap(t) {
+    ctx.drawImage(PAPER, 0, 0, W, H);
+    const n = sumAt(CAPL, t), capped = t >= T.cap;
+    const rx = lerp(-440, 360, easeOutBack(P(t, T.capIn, 0.6)));
+    receipt('rc-cap', rx, 360, 'Old Town Loft · 2am emergency', CAPL, t, {
+      rot: 0.015, total: '€' + (capped ? 15 : n), totalColor: capped ? C.green : C.ink, totalAt: T.capLines[0],
+      after: (w, h, ty) => rubber('MAX €15', 0, ty - 90, t, T.cap, C.green, 54, -0.14, 761, { splat: 'rgba(158,43,30,0.3)' })
+    });
+    tape(rx - 170, 360 - 200, 90, -0.45, 49);
+
+    const x0 = 760, x1 = 1140, by = 360, bw = x1 - x0;
+    const lastAdd = CAPL.reduce((m, l) => (t >= l.t + 0.12 ? l.t + 0.12 : m), -9);
     const bump = 1 + 0.14 * (1 - clamp((t - lastAdd) * 4));
-    const shown = capped ? 15 : n;
     ctx.save(); ctx.translate(950, 236); ctx.scale(bump, bump);
-    ctx.font = SANS(800, 128); ctx.fillStyle = capped ? C.green : C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('€' + shown, 0, 0);
+    ctx.font = SANS(800, 128); ctx.fillStyle = capped ? C.green : n > 15 ? C.pink : C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('€' + (capped ? 15 : n), 0, 0);
     ctx.restore();
     if (capped) {
-      const a = clamp((t - T.cap) * 3);
-      ctx.save(); ctx.globalAlpha = a;
+      ctx.save(); ctx.globalAlpha = clamp((t - T.cap) * 3);
       ctx.font = SANS(700, 34); ctx.fillStyle = C.soft; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText('€16', 1078, 168);
-      ink([[1072, 172], [1146, 162]], { color: C.green, width: 4, seed: 770 });
+      ctx.fillText('€20', 1078, 168);
+      ink([[1072, 172], [1146, 162]], { color: C.green, width: 4, seed: 771 });
       ctx.restore();
     }
-    if (t > 23.5) {
-      const grow = easeOut(P(t, 23.5, 0.5));
-      const target = capped ? bw : bw * Math.min(n, 16) / 15;
+    if (t > T.capIn + 0.2) {
+      const grow = easeOut(P(t, T.capIn + 0.2, 0.5));
+      const over = Math.min(n, 18) / 15;
       const wob = !capped && n > 15 ? Math.sin(t * 30) * 4 : 0;
-      const fw = capped ? lerp(bw * 16 / 15, bw, easeOutBack(P(t, T.cap, 0.35))) : target + wob;
+      const fw = capped ? lerp(bw * over, bw, easeOutBack(P(t, T.cap, 0.35))) : bw * over + wob;
       ctx.save(); ctx.globalAlpha = grow;
       roundRectPath(x0, by - 18, bw, 36, 18); ctx.fillStyle = 'rgba(29,33,36,0.07)'; ctx.fill();
       if (fw > 2) { roundRectPath(x0, by - 18, Math.max(36, fw), 36, 18); ctx.fillStyle = n > 15 && !capped ? C.pink : C.orange; ctx.fill(); ctx.fillStyle = grainPat; ctx.fill(); }
-      ink(roundPoly(bw, 36, 18, 4).map(([x, y]) => [x + x0 + bw / 2, y + by]), { closed: true, width: 3, seed: 780 });
-      ink([[x1, by - 40], [x1, by + 40]], { color: C.green, width: 6, seed: 781 });
+      ink(roundPoly(bw, 36, 18, 4).map(([x, y]) => [x + x0 + bw / 2, y + by]), { closed: true, width: 3, seed: 782 });
+      ink([[x1, by - 40], [x1, by + 40]], { color: C.green, width: 6, seed: 783 });
       ctx.restore();
       hand('€0', x0, by + 62, 28, C.soft, { align: 'center', weight: 400, p: grow });
-      hand('€15 max', x1, by - 54, 24, C.green, { font: SANS, weight: 800, align: 'center', p: easeOut(P(t, 23.9, 0.5)) });
+      hand('€15 max', x1, by - 54, 24, C.green, { font: SANS, weight: 800, align: 'center', p: grow });
     }
-    priceTag('tag-q', 'A question', '€1', 830, 486, t, T.tags[0], C.aegeanPale, C.green, -0.05);
-    priceTag('tag-c', 'A complaint', '€2–10', 1080, 494, t, T.tags[1], C.pinkPale, C.pink, 0.05);
-    hand('Never more than €15 a stay.', 950, 640, 40, C.green, { font: SANS, weight: 800, align: 'center', p: easeOut(P(t, T.cap + 0.3, 0.8)) });
+    if (t > T.capIn + 0.6) pill('crew-n', '4 co-hosts on it', 950, 486, pop(t, T.capIn + 0.6, 0.35), C.yellow, C.ink, 22, false);
+    hand('Never more than €15 a reservation.', 950, 620, 36, C.green, { font: SANS, weight: 800, align: 'center', p: easeOut(P(t, T.cap + 0.3, 0.8)) });
   }
 
-  /* ───────────── Scene 5: the end card ───────────── */
+  /* ───────────── Scene 4: the end card ───────────── */
   function drawEnd(t) {
     ctx.drawImage(NAVY, 0, 0, W, H);
-    [[110, 90], [1170, 620], [1120, 96], [80, 600], [540, 50]].forEach(([sx, sy], i) => {
-      if (t > 34.8 + i * 0.1) star(sx, sy, 6 + 2 * Math.sin(t * 4 + i), 170 + i * 2, 'rgba(255,255,255,0.35)');
+    [[110, 90], [1170, 620], [1160, 260], [80, 600], [540, 690]].forEach(([sx, sy], i) => {
+      if (t > 35.2 + i * 0.1) star(sx, sy, 6 + 2 * Math.sin(t * 4 + i), 170 + i * 2, 'rgba(255,255,255,0.35)');
     });
-    hand('A real human co-host.', 640, 186, 62, C.white, { align: 'center', p: easeOut(P(t, 34.6, 0.9)) });
-    ransom('PAY AS YOU GO', 640, 316, 92, T.pay, t, 21);
-    confetti(t, T.end, 640, 316);
-    logo(640, 452, 0.5 * pop(t, T.logo, 0.4));
-    if (t > T.url) hand('flixbnb.com/payasyougo', 640, 540, 40, C.white, { align: 'center', p: easeOut(P(t, T.url, 0.7)) });
+    pill('t1', 'Quiet times: €0', 285, 110, pop(t, T.tags[0], 0.35), C.greenPale, C.green, 26);
+    pill('t2', 'Better place: pay less', 640, 104, pop(t, T.tags[1], 0.35), C.yellow, C.ink, 26);
+    pill('t3', 'Big trouble: max €15', 1000, 112, pop(t, T.tags[2], 0.35), C.pinkPale, C.pink, 26);
+    hand('A real human co-host.', 640, 236, 54, C.white, { align: 'center', p: easeOut(P(t, T.human, 0.9)) });
+    ransom('PAY AS YOU GO', 640, 342, 84, T.pay, t, 21);
+    confetti(t, T.end, 640, 342);
+    logo(640, 462, 0.42 * pop(t, T.logo, 0.4));
+    if (t > T.url) hand('flixbnb.com/payasyougo', 640, 548, 36, C.white, { align: 'center', p: easeOut(P(t, T.url, 0.7)) });
     const bp = pop(t, T.button, 0.35);
     if (bp > 0) {
-      ctx.save(); ctx.translate(640, 624); ctx.rotate(-0.02); ctx.scale(bp, bp);
-      piece('btn', () => roundPoly(340, 70, 14), C.white, { rough: 1, shadowA: 0.35 });
-      ctx.font = SANS(700, 28); ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.save(); ctx.translate(640, 632); ctx.rotate(-0.02); ctx.scale(bp, bp);
+      piece('btn', () => roundPoly(320, 66, 14), C.white, { rough: 1, shadowA: 0.35 });
+      ctx.font = SANS(700, 27); ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('Get your co-host', 0, 2);
       ctx.restore();
     }
-    ink(ellPts(640, 624, 216, 58, 51, 0.15), { color: C.greenLight, width: 4, seed: 52, p: easeOut(P(t, T.circle, 0.5)) });
+    ink(ellPts(640, 632, 204, 54, 51, 0.15), { color: C.greenLight, width: 4, seed: 52, p: easeOut(P(t, T.circle, 0.5)) });
   }
 
   /* ───────────── Transitions ───────────── */
-  // The chaos rips in two and flies apart, revealing the navy paper underneath
-  const TEAR = (function () {
-    const r = rng(77), pts = [];
-    for (let y = -30; y <= H + 30; y += 22) pts.push([lerp(W * 0.57, W * 0.45, (y + 30) / (H + 60)) + (r() - 0.5) * 36, y]);
-    return pts;
-  })();
-  function ripLayer(t, drawOld) {
-    const e = easeIn(P(t, T.rip, 0.85));
-    [[-1, [[-60, -60]].concat(TEAR, [[-60, H + 60]])], [1, [[W + 60, -60]].concat(TEAR, [[W + 60, H + 60]])]].forEach(([dir, shape]) => {
-      ctx.save();
-      ctx.translate(dir * e * 950, (dir < 0 ? 170 : -110) * e);
-      ctx.translate(W / 2, H / 2); ctx.rotate(dir * e * 0.24); ctx.translate(-W / 2, -H / 2);
-      ctx.save(); ctx.translate(10, 14); poly(shape); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill(); ctx.restore();
-      poly(shape); ctx.clip();
-      drawOld();
-      ink(TEAR, { color: '#FDFBF6', width: 9, seed: 78, jitter: 2.5 });
-      ctx.restore();
-    });
-  }
   function tornEdgeSheet(seed, bottom) {
     return memo('sheet' + seed, () => {
       const r = rng(seed), pts = [];
@@ -888,20 +992,20 @@
     t = clamp(t, 0, DUR);
     BOIL = Math.floor(t * 8);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = (t >= T.rip && t < T.cover1 + 0.4) || t >= T.cover3 + 0.3 ? C.navy : C.paper;
+    ctx.fillStyle = (t >= T.cover2 + 0.3 && t < T.cover3 + 0.4) || t >= T.cover4 + 0.3 ? C.navy : C.paper;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(scale, 0, 0, scale, offX, offY);
     const sh = shakeAt(t);
     ctx.translate(sh[0], sh[1]);
 
-    if (t < T.rip) drawChaos(t);
-    else if (t < T.rip + 0.9) { drawCohost(t); ripLayer(t, () => drawChaos(t)); }
-    else if (t < T.cover1) drawCohost(t);
-    else if (t < T.cover1 + 0.75) cover(t, T.cover1, 0.75, false, () => drawCohost(t), () => drawGood(t));
-    else if (t < T.cover2) drawGood(t);
-    else if (t < T.cover2 + 0.7) cover(t, T.cover2, 0.7, true, () => drawGood(t), () => drawRough(t));
-    else if (t < T.cover3) drawRough(t);
-    else if (t < T.cover3 + 0.6) cover(t, T.cover3, 0.6, false, () => drawRough(t), () => drawEnd(t));
+    if (t < T.cover1) drawQuiet(t);
+    else if (t < T.cover1 + 0.75) cover(t, T.cover1, 0.75, false, () => drawQuiet(t), () => drawBetter(t));
+    else if (t < T.cover2) drawBetter(t);
+    else if (t < T.cover2 + 0.7) cover(t, T.cover2, 0.7, true, () => drawBetter(t), () => drawTrouble(t));
+    else if (t < T.cover3) drawTrouble(t);
+    else if (t < T.cover3 + 0.7) cover(t, T.cover3, 0.7, false, () => drawTrouble(t), () => drawCap(t));
+    else if (t < T.cover4) drawCap(t);
+    else if (t < T.cover4 + 0.6) cover(t, T.cover4, 0.6, true, () => drawCap(t), () => drawEnd(t));
     else drawEnd(t);
 
     // a whisper of film grain over everything
@@ -1078,37 +1182,32 @@
     R = rng(4242);
     const { chaos, bassBus, mel, strumBus, drums, padBus, sfx, dry } = A;
 
-    // 1. Guests always need something (0–7s): the anxious pizzicato, a ticking clock, rising
-    const chaosChords = [[57, 60, 64], [53, 57, 60], [52, 56, 59], [50, 53, 57]];
-    for (let bar = 0; bar < 4; bar++) {
-      const t0 = bar * 2, ch = chaosChords[bar];
-      for (let i = 0; i < 8; i++) { const tt = t0 + i * 0.25; if (tt < T.rip) pluck(chaos, tt, ch[[0, 1, 2, 1][i % 4]] + 12, 0.16 + bar * 0.03, 0.2); }
-      if (t0 < T.rip) bass(chaos, t0, ch[0] - 12, 0.3, 0.4);
-      if (t0 + 1 < T.rip) bass(chaos, t0 + 1, ch[0] - 12, 0.3, 0.36);
-      for (let b = 0; b < 4; b++) if (t0 + b * 0.5 < T.rip) wood(chaos, t0 + b * 0.5, b % 2 ? 1500 : 1900, 0.07);
-      if (bar >= 2) {
-        for (let k = 0; k < 16; k++) { const tt = t0 + k * 0.125; if (tt < T.rip) hat(chaos, tt, 0.015 + (bar - 2) * 0.01 + (k % 2 ? 0 : 0.01)); }
-        for (let b = 0; b < 4; b++) if (t0 + b * 0.5 < T.rip) kick(chaos, t0 + b * 0.5, 0.3 + (bar - 2) * 0.08);
-      }
+    // 1. Low season (0–10s): a quiet wintry music box over a soft pad, a ticking clock
+    const winter = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+    for (let bar = 0; bar < 5; bar++) {
+      const t0 = bar * 2, ch = winter[bar % 4];
+      if (t0 >= T.cover1) break;
+      pad(padBus, t0, ch.map(m => m + 12), 2.2, 0.1);
+      [0, 0.5, 1.0, 1.5].forEach((dt, i) => { if (t0 + dt < T.cover1) glock(mel, t0 + dt, ch[[2, 1, 0, 1][i]] + 24, 0.05, 1.2); });
+      for (let b = 0; b < 4; b++) if (t0 + b * 0.5 < T.cover1) wood(dry, t0 + b * 0.5, b % 2 ? 1500 : 1900, 0.035);
     }
-    riser(chaos, 4.6, T.rip - 4.6);
-    const dings = [[88, 84], [91, 88], [84, 79]];
-    NOTIFS.forEach((n, i) => { ding(sfx, n.t, dings[i % 3][0], dings[i % 3][1], 0.07 + Math.min(i, 8) * 0.004); if (i % 2 === 0) buzz(dry, n.t); });
-    scratch(dry, 0.32, 1.0, 0.025); scratch(dry, 5.47, 0.5, 0.03);
-    rip(dry, T.rip, 0.8);
+    popS(dry, T.cal, 520, 0.1);
+    scratch(dry, T.nob, 0.8, 0.03);
+    // the bill lands: a heavy thud and a sour chord
+    whoosh(sfx, T.bill - 0.25, 0.3, 0.1, false);
+    kick(dry, T.bill + 0.2, 0.8); bass(bassBus, T.bill + 0.2, 34, 0.9, 0.5);
+    [[46, 49, 53], [45, 48, 52]].forEach((c, i) => strum(chaos, T.bill + 0.3 + i * 0.8, c.map(m => m + 12), 0.12, 0.6));
+    buzz(dry, T.bill + 0.9); buzz(dry, T.bill + 1.6);
+    rip(dry, T.tear, 0.8);
+    whoosh(sfx, T.rcIn - 0.2, 0.4, 0.1, false);
+    QUIET.forEach(l => printer(dry, l.t));
+    printer(dry, T.qTotal, 0.06);
+    stamp(dry, T.zero, 0.95); crash(sfx, T.zero + 0.001, 0.1);
+    [84, 88, 91, 96].forEach((m, i) => glock(sfx, T.zero + 0.1 + i * 0.08, m, 0.09, 1.0));
+    strum(strumBus, T.zero + 0.02, [60, 64, 67, 72], 0.1, 0.8);
 
-    // 2. Meet your co-host: the song begins in C major
-    whoosh(sfx, T.cohost - 0.3, 0.4, 0.1);
-    popS(dry, T.cohost + 0.05, 480, 0.14);
-    pad(padBus, T.cohost, [60, 64, 67, 72], 3.0, 0.2);
-    scratch(dry, 7.8, 1.0, 0.02);
-    scratch(dry, 8.9, 0.4, 0.03);
-    T.human.forEach((t, i) => popS(dry, t, 420 + i * 120, 0.13));
-    [96, 100, 103].forEach((m, i) => glock(sfx, T.human[4] + 0.15 + i * 0.08, m, 0.07, 0.8));
-    T.ask.forEach((t, i) => (ASKS[i].call ? ring(sfx, t) : bloop(sfx, t, 0.12)));
-    T.ans.forEach((t, i) => { popS(dry, t, 700 + i * 90, 0.08); glock(sfx, t + 0.05, [84, 86, 88, 91][i], 0.12, 1.0); });
-
-    const G0 = T.cohost, END = T.end;
+    // The song, in C major, from the improvement scene to the end card
+    const G0 = T.cover1, END = T.end;
     const prog = [[48, 52, 55], [43, 47, 50], [45, 48, 52], [41, 45, 48]];
     const MEL = [
       [[0, 76, 1], [2, 79, 1], [3, 81, 1], [4, 79, 2], [6, 76, 2]],
@@ -1120,56 +1219,74 @@
       const t0 = G0 + b * 2;
       if (t0 >= END) break;
       if (t0 + 2 < A.winA || t0 > A.winB) continue; // nothing in this bar falls in the window
+      // the trouble scene drops out of the song until the co-hosts arrive
+      if (t0 >= T.cover2 - 0.4 && t0 < T.many - 0.4) continue;
       const ch = prog[b % 4];
-      const sec = t0 < 9.4 ? 'reveal' : t0 < 15 ? 'chat' : t0 < 23 ? 'knows' : t0 < 33.4 ? 'team' : 'build';
+      const sec = t0 < T.cover2 ? 'chat' : t0 < T.cover3 ? 'knows' : t0 < T.cover4 ? 'team' : 'build';
       [[0, 0, 0.42, 0.42], [0.75, 7, 0.2, 0.3], [1.0, 12, 0.36, 0.36], [1.5, 7, 0.2, 0.28], [1.75, 0, 0.2, 0.3]].forEach(([dt, iv, d, v]) => {
         if (t0 + dt < END) bass(bassBus, t0 + dt, ch[0] - 12 + iv, d, v);
       });
-      if (sec !== 'reveal' && sec !== 'build') MEL[b % 4].forEach(([e, m, l]) => {
+      if (sec !== 'build') MEL[b % 4].forEach(([e, m, l]) => {
         const tt = t0 + e * 0.25;
         if (tt < END) marimba(mel, tt, m + (sec === 'team' && b % 2 ? 12 : 0), sec === 'chat' ? 0.17 : 0.24, 0.25 * l + 0.25);
       });
-      if (sec !== 'reveal') for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < 4; k++) {
         const tt = t0 + k * 0.5 + 0.25;
         if (tt < END) strum(strumBus, tt, ch.map(x => x + 12), sec === 'chat' ? 0.06 : 0.09, 0.18);
       }
-      if (sec !== 'reveal') for (let k = 0; k < 8; k++) { const tt = t0 + k * 0.25; if (tt < END) shaker(drums, tt, k % 2 ? 0.035 : 0.05); }
+      for (let k = 0; k < 8; k++) { const tt = t0 + k * 0.25; if (tt < END) shaker(drums, tt, k % 2 ? 0.035 : 0.05); }
       if (sec === 'knows' || sec === 'team') { kick(drums, t0); kick(drums, t0 + 1); clap(drums, t0 + 0.5, 0.12); clap(drums, t0 + 1.5, 0.12); }
       if (sec === 'chat') kick(drums, t0, 0.5);
       if (sec === 'team') for (let k = 0; k < 16; k++) hat(drums, t0 + k * 0.125, k % 2 ? 0.02 : 0.035);
     }
 
-    // 3. A good, normal stay: the receipt prints, then a big €0 stamp
+    // 2. Make it better: a long bill prints, the fixes get ticked, a short bill prints, and the price drops
     whoosh(sfx, T.cover1, 0.5, 0.14);
-    whoosh(sfx, 15.3, 0.4, 0.1);
-    scratch(dry, 15.6, 1.2, 0.025);
-    GOOD.forEach(l => printer(dry, l.t));
-    printer(dry, T.goodTotal, 0.06);
-    scratch(dry, 17.6, 0.9, 0.03);
-    whoosh(sfx, T.zero - 0.45, 0.4, 0.1, false);
-    stamp(dry, T.zero, 0.95); crash(sfx, T.zero + 0.001, 0.1);
-    [84, 88, 91, 96].forEach((m, i) => glock(sfx, T.zero + 0.1 + i * 0.08, m, 0.09, 1.0));
+    MONTH1.forEach(l => { printer(dry, l.t); glock(sfx, l.t + 0.12, l.amt > 1 ? 88 : 91, 0.07, 0.5); });
+    popS(dry, T.fixIn, 600, 0.12);
+    T.fix.forEach((ft, i) => { scratch(dry, ft, 0.25, 0.04); glock(sfx, ft + 0.15, [84, 88, 91][i], 0.1, 0.9); });
+    whoosh(sfx, T.m2In - 0.1, 0.4, 0.1, false);
+    MONTH2.forEach(l => { printer(dry, l.t); glock(sfx, l.t + 0.12, 91, 0.06, 0.5); });
+    // the price slides down: a falling slide whistle, then a happy chime
+    osc(sfx, 'sine', 1400, T.arrow, 0.6, 0.06, { glide: 500, glideT: 0.55, a: 0.02 });
+    [96, 91, 88, 84].forEach((m, i) => glock(sfx, T.arrow + 0.45 + i * 0.07, m, 0.08, 0.8));
 
-    // 4. Questions and complaints: every line rings the till, the meter fills, and the cap stamp lands
+    // 3. Trouble at 2am: anxious pizzicato, buzzing phone, then the co-hosts pop in one by one
     whoosh(sfx, T.cover2, 0.55, 0.15, false);
-    T.tags.forEach((t, i) => popS(dry, t, 600 + i * 160, 0.13));
-    ROUGH.forEach(l => {
+    const tense = [[57, 60, 64], [56, 59, 64]];
+    for (let x = T.cover2 + 0.2, i = 0; x < T.many - 0.4; x += 0.25, i++) {
+      const ch = tense[Math.floor(i / 8) % 2];
+      pluck(chaos, x, ch[[0, 1, 2, 1][i % 4]] + 12, 0.18, 0.2);
+      if (i % 4 === 0) bass(chaos, x, ch[0] - 12, 0.3, 0.4);
+      if (i % 2 === 0) wood(chaos, x, i % 4 ? 1500 : 1900, 0.06);
+    }
+    riser(chaos, T.many - 2.2, 2.0);
+    for (let x = T.cover2 + 0.6; x < T.fixed; x += 0.6) noise(dry, x, 0.25, { type: 'bandpass', f: 900, q: 0.7, v: 0.012 }); // dripping water hiss
+    TROUBLE.forEach((n, i) => { ding(sfx, n.t, 88, 84, 0.08); buzz(dry, n.t); });
+    ring(sfx, T.trouble[2] + 0.4);
+    pad(padBus, T.many, [60, 64, 67, 72], 3.0, 0.18);
+    T.crew.forEach((ct, i) => { popS(dry, ct, 420 + i * 120, 0.14); glock(sfx, ct + 0.25, [84, 86, 88, 91][i], 0.1, 0.9); });
+    T.back.forEach((bt, i) => popS(dry, bt, 900 + i * 90, 0.08));
+    [96, 100, 103].forEach((m, i) => glock(sfx, T.thanks + i * 0.08, m, 0.07, 0.8));
+
+    // 3b. The bill climbs past €15 and the cap stamp lands
+    whoosh(sfx, T.cover3, 0.55, 0.15);
+    CAPL.forEach(l => {
       printer(dry, l.t);
       const at0 = l.t + 0.12;
-      if (l.amt === 1) glock(sfx, at0, 91, 0.09, 0.6);
-      else if (l.amt === 2) { glock(sfx, at0, 88, 0.1, 0.5); glock(sfx, at0 + 0.08, 91, 0.1, 0.6); }
-      else { [84, 88, 91, 96].forEach((m, i) => glock(sfx, at0 + i * 0.06, m, 0.1, 0.7)); popS(dry, at0, 520, 0.12); }
+      [84, 88, 91, 96].slice(0, l.amt >= 10 ? 4 : 3).forEach((m, i) => glock(sfx, at0 + i * 0.06, m, 0.1, 0.7));
+      popS(dry, at0, 520, 0.1);
     });
-    for (let x = 28.2; x < T.cap - 0.05; x += 0.07) noise(drums, x, 0.04, { type: 'bandpass', f: 1700, q: 0.9, v: 0.03 + (x - 28.2) * 0.04 });
+    for (let x = T.capLines[2] + 0.2; x < T.cap - 0.05; x += 0.07) noise(drums, x, 0.04, { type: 'bandpass', f: 1700, q: 0.9, v: 0.03 + (x - T.capLines[2]) * 0.04 });
     stamp(dry, T.cap, 0.9); crash(sfx, T.cap + 0.001, 0.12); strum(strumBus, T.cap + 0.002, [60, 64, 67, 72], 0.14, 0.8);
     [96, 100, 103, 108].forEach((m, i) => glock(sfx, T.cap + 0.1 + i * 0.07, m, 0.06, 0.8));
-    scratch(dry, T.cap + 0.3, 1.0, 0.03);
 
-    // 5. The end card: a snare roll under the ransom letters, then the final chord
-    whoosh(sfx, T.cover3, 0.55, 0.15);
-    scratch(dry, 34.7, 1.2, 0.025);
+    // 4. The end card: three tags pop, a snare roll under the ransom letters, then the final chord
+    whoosh(sfx, T.cover4, 0.55, 0.15, false);
+    T.tags.forEach((tt, i) => { popS(dry, tt, 600 + i * 140, 0.12); glock(sfx, tt + 0.05, [84, 88, 91][i], 0.08, 0.8); });
+    scratch(dry, T.human, 1.2, 0.025);
     T.pay.forEach((t, i) => { if (i !== 3 && i !== 6 && i !== 10) popS(dry, t, 420 + i * 45, 0.1); });
-    for (let x = 35.9; x < END - 0.02; x += lerp(0.12, 0.04, (x - 35.9) / 1.4)) noise(drums, x, 0.05, { type: 'bandpass', f: 1800, q: 0.9, v: 0.04 + (x - 35.9) * 0.08 });
+    for (let x = T.pay[0]; x < END - 0.02; x += lerp(0.12, 0.04, (x - T.pay[0]) / 1.4)) noise(drums, x, 0.05, { type: 'bandpass', f: 1800, q: 0.9, v: 0.04 + (x - T.pay[0]) * 0.08 });
     stamp(dry, END, 1); crash(sfx, END + 0.001, 0.14);
     pad(padBus, END, [48, 55, 60, 64, 67], 4.0, 0.22);
     bass(bassBus, END, 36, 2.8, 0.5);
@@ -1184,7 +1301,7 @@
   const muteBtn = root.querySelector('.film-mute');
   const fullBtn = root.querySelector('.film-full');
   const seek = root.querySelector('.film-seek');
-  const POSTER = 20.4, AHEAD = 0.3;
+  const POSTER = 32.2, AHEAD = 0.3;
 
   let state = 'idle', offset = POSTER, startAt = 0, clockStart = 0, muted = false, seeking = false, ready = false;
   let actx = null, master = null, session = null, timer = 0;
@@ -1194,7 +1311,7 @@
   // English only for now: voice/payg-en.m4a, made with narration_payg/ in the outreach folder.
   // If the file isn't there, the film simply plays with music only.
   const VOICE_LANG = 'en';
-  const WINDOWS = [[0.3, 6.9], [7.6, 14.8], [15.4, 22.8], [23.4, 34.0], [34.6, 41.5]];
+  const WINDOWS = [[0.4, 9.6], [10.4, 20.0], [20.9, 28.2], [28.8, 34.6], [36.4, 44.5]];
   const DUCK = 0.4;
   let voiceBytes = null, voiceBuf = null, voiceDecoding = null;
   // Fetch the file early (no sound needed for that), decode it once the audio context exists
