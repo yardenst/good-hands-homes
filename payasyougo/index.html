@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pay-as-you-go co-host · Flixbnb</title>
-  <meta name="description" content="A co-host for your short-term rental that you pay per reservation. A stay with no issues costs €0. A question costs €1, a complaint €2 to €10, and never more than €15 a reservation." />
+  <meta name="description" content="A co-host for your short-term rental that you pay per reservation. A stay with no issues costs €0. A question costs €0.50, a request €1 to €2, a complaint €1 to €10, and never more than €15 a reservation." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,7 +18,7 @@
 
   <style>
     /* ───────── Pay-as-you-go page (on top of the site's styles.css) ───────── */
-    .r-amt, .r-total, .item-cost, .step output, .calc-total output { font-variant-numeric: tabular-nums; }
+    .step output { font-variant-numeric: tabular-nums; }
 
     /* Hero: the two prices that matter, side by side */
     .tags { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 32px; max-width: 30em; }
@@ -290,13 +290,13 @@
             </header>
             <ul class="r-lines">
               <li class="r-line" data-kind="free"><span>Check-in details sent</span><span class="r-amt">€0</span></li>
-              <li class="r-line" data-kind="question"><span>“Where can we eat the best food?”</span><span class="r-amt">€1</span><span class="r-kind">Question</span></li>
-              <li class="r-line" data-kind="complaint"><span>“The Wi-Fi is down.”</span><span class="r-amt">€2</span><span class="r-kind">Complaint</span></li>
-              <li class="r-line" data-kind="question"><span>“Is there parking nearby?”</span><span class="r-amt">€1</span><span class="r-kind">Question</span></li>
+              <li class="r-line" data-kind="question"><span>“Where can we eat tonight?”</span><span class="r-amt">€0.50</span><span class="r-kind">Question</span></li>
+              <li class="r-line" data-kind="request"><span>“Can I get new towels?”</span><span class="r-amt">€1</span><span class="r-kind">Request</span></li>
+              <li class="r-line" data-kind="complaint"><span>“The AC isn't working.”</span><span class="r-amt">€2</span><span class="r-kind">Complaint</span></li>
               <li class="r-line" data-kind="free"><span>Cleaner confirmed for checkout</span><span class="r-amt">€0</span></li>
             </ul>
             <footer class="r-foot">
-              <div class="r-total"><span>You pay</span><span data-total-count>€4</span></div>
+              <div class="r-total"><span>You pay</span><span data-total-count>€3.50</span></div>
               <p class="r-note">A few issues during the stay, all handled.</p>
             </footer>
           </article>
@@ -332,7 +332,7 @@
               </button>
             </div>
           </div>
-          <p class="visually-hidden" id="film-story">The film: in low season, with an empty calendar, a monthly co-host bill arrives anyway and is torn up; with Flixbnb the receipt is stamped €0. Next, a long March receipt (€9 of guest questions and complaints) is followed by a fix list: a new Wi-Fi router, towels in every room and a house guide. April's receipt is €2: a better place, a smaller bill. At 2am a pipe bursts and the guest is furious; co-hosts keep arriving to call the plumber, calm the guest, talk to Airbnb and find a backup flat, as many people as it takes. The bill climbs to €20 and is stamped MAX €15: never more than €15 a reservation. Quiet times: €0. Better place: pay less. Big trouble: max €15. A real human co-host. Pay as you go. flixbnb.com/payasyougo.</p>
+          <p class="visually-hidden" id="film-story">The film: in low season, with an empty calendar, a monthly co-host bill arrives anyway and is torn up; with Flixbnb the receipt is stamped €0. Next, a long March receipt (€6 of guest questions, requests and complaints) is followed by a fix list: a new Wi-Fi router, towels in every room and a house guide. April's receipt is €1.50: a better place, a smaller bill. At 2am a pipe bursts and the guest is furious; co-hosts keep arriving to call the plumber, calm the guest, talk to Airbnb and find a backup flat, as many people as it takes. The bill climbs to €20 and is stamped MAX €15: never more than €15 a reservation. Quiet times: €0. Better place: pay less. Big trouble: max €15. A real human co-host. Pay as you go. flixbnb.com/payasyougo.</p>
         </div>
       </div>
     </section>
@@ -353,13 +353,23 @@
           </div>
 
           <div class="item">
-            <div><h3>A question</h3><p class="item-what">Anything a guest asks that isn't a complaint.</p></div>
+            <div><h3>A question</h3><p class="item-what">Anything a guest just wants to know.</p></div>
             <div class="says">
-              <span class="say">Where can we eat the best food?</span>
+              <span class="say">Where can we eat tonight?</span>
               <span class="say">Is there parking nearby?</span>
               <span class="say">How does the coffee machine work?</span>
             </div>
-            <p class="item-cost">€1<small>each</small></p>
+            <p class="item-cost">€0.50<small>each</small></p>
+          </div>
+
+          <div class="item">
+            <div><h3>A request</h3><p class="item-what">Something a guest needs us to arrange.</p></div>
+            <div class="says">
+              <span class="say">Can I get new towels?</span>
+              <span class="say">Can we check in early?</span>
+              <span class="say">Can someone bring a baby cot?</span>
+            </div>
+            <p class="item-cost">€1–2<small>each</small></p>
           </div>
 
           <div class="item">
@@ -367,11 +377,11 @@
             <div class="scale">
               <div class="scale-bar" aria-hidden="true"></div>
               <div class="scale-ends">
-                <div class="scale-end"><span class="say">The Wi-Fi is down.</span><b>€2</b></div>
+                <div class="scale-end"><span class="say">The AC isn't working.</span><b>€1</b></div>
                 <div class="scale-end"><span class="say">I want to leave and get a refund.</span><b>€10</b></div>
               </div>
             </div>
-            <p class="item-cost">€2–10<small>each</small></p>
+            <p class="item-cost">€1–10<small>each</small></p>
           </div>
 
           <div class="item item-cap">
@@ -444,7 +454,7 @@
             <div class="step"><button type="button" data-dec="quiet" aria-label="Fewer quiet stays">−</button><output data-n="quiet" aria-live="polite">12</output><button type="button" data-inc="quiet" aria-label="More quiet stays">+</button></div>
           </div>
           <div class="calc-row">
-            <p class="calc-lbl">Stays with a question or two<small>€2 each</small></p>
+            <p class="calc-lbl">Stays with a question or a request<small>€1.50 each</small></p>
             <div class="step"><button type="button" data-dec="questions" aria-label="Fewer stays with questions">−</button><output data-n="questions" aria-live="polite">6</output><button type="button" data-inc="questions" aria-label="More stays with questions">+</button></div>
           </div>
           <div class="calc-row">
@@ -452,8 +462,8 @@
             <div class="step"><button type="button" data-dec="rough" aria-label="Fewer rough stays">−</button><output data-n="rough" aria-live="polite">2</output><button type="button" data-inc="rough" aria-label="More rough stays">+</button></div>
           </div>
           <div class="calc-sum">
-            <div class="calc-total"><span>At most</span><output data-total aria-live="polite">€42</output></div>
-            <p class="calc-per">for <b data-res>20</b> reservations, about <b data-avg>€2.10</b> each.</p>
+            <div class="calc-total"><span>At most</span><output data-total aria-live="polite">€39</output></div>
+            <p class="calc-per">for <b data-res>20</b> reservations, about <b data-avg>€1.95</b> each.</p>
           </div>
         </div>
       </div>
@@ -535,7 +545,7 @@
         lines.forEach((li, i) => setTimeout(() => {
           li.classList.add('is-in');
           sum += Number(li.querySelector('.r-amt').textContent.replace('€', ''));
-          total.textContent = '€' + sum;
+          total.textContent = '€' + (Number.isInteger(sum) ? sum : sum.toFixed(2));
         }, 250 + i * 420));
       }, { threshold: 0.35 }).observe(receipt);
     })();
@@ -545,7 +555,7 @@
       const calc = document.querySelector('[data-calc]');
       if (!calc) return;
       const n = { quiet: 12, questions: 6, rough: 2 };
-      const price = { quiet: 0, questions: 2, rough: 15 };
+      const price = { quiet: 0, questions: 1.5, rough: 15 };
       const eur = v => '€' + (Number.isInteger(v) ? v : v.toFixed(2));
       function render() {
         Object.keys(n).forEach(k => { calc.querySelector('[data-n="' + k + '"]').textContent = n[k]; });
@@ -566,6 +576,6 @@
     })();
   </script>
   <script src="/script.js?v=20261206a" defer></script>
-  <script src="/payasyougo/film.js?v=20261206b" defer></script>
+  <script src="/payasyougo/film.js?v=20261206c" defer></script>
 </body>
 </html>

@@ -79,16 +79,16 @@
     { text: 'Co-host on standby', amt: 0 }
   ].map((l, i) => Object.assign(l, { t: T.q[i] }));
   const MONTH1 = [
-    { text: '“What\'s the Wi-Fi password?”', kind: 'Question', amt: 1 },
-    { text: '“There are no towels!”', kind: 'Complaint', amt: 2 },
-    { text: '“How does the heater work?”', kind: 'Question', amt: 1 },
+    { text: '“What\'s the Wi-Fi password?”', kind: 'Question', amt: 0.5 },
+    { text: '“Can I get new towels?”', kind: 'Request', amt: 1 },
+    { text: '“How does the heater work?”', kind: 'Question', amt: 0.5 },
     { text: '“The Wi-Fi is down again.”', kind: 'Complaint', amt: 3 },
-    { text: '“Any extra towels?”', kind: 'Complaint', amt: 2 }
+    { text: '“Can we get more towels?”', kind: 'Request', amt: 1 }
   ].map((l, i) => Object.assign(l, { t: T.m1[i] }));
   const FIXES = ['New Wi-Fi router', 'Towels in every room', 'A house guide'];
   const MONTH2 = [
-    { text: '“What time is check-out?”', kind: 'Question', amt: 1 },
-    { text: '“Can we check in late?”', kind: 'Question', amt: 1 }
+    { text: '“What time is check-out?”', kind: 'Question', amt: 0.5 },
+    { text: '“Can we check in late?”', kind: 'Request', amt: 1 }
   ].map((l, i) => Object.assign(l, { t: T.m2[i] }));
   const TROUBLE = [
     { t: T.trouble[0], x: 340, y: 178, rot: -0.05, text: 'Water everywhere!!', c: 'pink' },
@@ -106,6 +106,7 @@
     { text: '“Where do we sleep tonight?”', kind: 'Complaint', amt: 6 },
     { text: '“The floor is still wet.”', kind: 'Complaint', amt: 4 }
   ].map((l, i) => Object.assign(l, { t: T.capLines[i] }));
+  const eur = v => '€' + (Number.isInteger(v) ? v : v.toFixed(2));
   const sumAt = (lines, t) => lines.reduce((s, l) => s + (t >= l.t + 0.12 ? l.amt : 0), 0);
 
   /* ───────────── Paper ───────────── */
@@ -661,17 +662,17 @@
       if (a <= 0) return;
       const y = y0 + top + i * lh + 20 - (1 - a) * 8;
       ctx.save(); ctx.globalAlpha *= a;
-      ctx.textAlign = 'left'; ctx.fillStyle = C.ink; fitFont(l.text, 500, 19, l.kind ? 250 : 340);
+      ctx.textAlign = 'left'; ctx.fillStyle = C.ink; fitFont(l.text, 500, 19, l.kind ? 236 : 340);
       ctx.fillText(l.text, -w / 2 + 28, y);
       if (l.kind) {
         ctx.textAlign = 'right'; ctx.font = SANS(700, 12); ctx.fillStyle = l.kind === 'Complaint' ? C.pink : C.soft;
         if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
-        ctx.fillText(l.kind.toUpperCase(), w / 2 - 82, y - 2);
+        ctx.fillText(l.kind.toUpperCase(), w / 2 - 100, y - 2);
         if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
       }
       ctx.textAlign = 'right'; ctx.font = SANS(700, 21);
       ctx.fillStyle = l.amt === 0 ? C.soft : l.kind === 'Complaint' ? C.pink : C.ink;
-      ctx.fillText('€' + l.amt, w / 2 - 28, y);
+      ctx.fillText(eur(l.amt), w / 2 - 28, y);
       ctx.restore();
     });
     const ty = y0 + top + lines.length * lh + 6;
@@ -812,13 +813,13 @@
     const k = 0.84;
     const lx = lerp(-300, 250, easeOutBack(P(t, T.cover1 + 0.4, 0.6)));
     const n1 = sumAt(MONTH1, t);
-    smallReceipt('rc-m1', lx, 390, k, 'March · Sea View Apartment', MONTH1, t, { total: '€' + n1, totalAt: T.m1[0], rot: -0.025 });
+    smallReceipt('rc-m1', lx, 390, k, 'March · Sea View Apartment', MONTH1, t, { total: eur(n1), totalAt: T.m1[0], rot: -0.025 });
     tape(lx - 140, 390 - 206, 80, -0.5, 47);
     fixList(640, 370, pop(t, T.fixIn, 0.4), t);
     if (t > T.m2In) {
       const rx = lerp(1600, 1040, easeOutBack(P(t, T.m2In, 0.55)));
       const n2 = sumAt(MONTH2, t);
-      smallReceipt('rc-m2', rx, 330, k, 'April · Sea View Apartment', MONTH2, t, { total: '€' + n2, totalColor: C.green, totalAt: T.m2[0], rot: 0.02 });
+      smallReceipt('rc-m2', rx, 330, k, 'April · Sea View Apartment', MONTH2, t, { total: eur(n2), totalColor: C.green, totalAt: T.m2[0], rot: 0.02 });
       tape(rx + 140, 330 - 140, 80, 0.5, 48);
     }
     // a swooping arrow from the old bill to the new one: €9 → €2
@@ -831,9 +832,9 @@
       if (t > T.arrow + 0.4) {
         const s = pop(t, T.arrow + 0.4, 0.35);
         ctx.save(); ctx.translate(640, 620); ctx.rotate(-0.06); ctx.scale(s, s);
-        piece('drop', () => roundPoly(300, 76, 20), C.white, { rough: 1, shadowA: 0.25 });
+        piece('drop', () => roundPoly(360, 76, 20), C.white, { rough: 1, shadowA: 0.25 });
         ctx.font = SANS(800, 44); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.green;
-        ctx.fillText('€9  →  €2', 0, 0);
+        ctx.fillText('€6  →  €1.50', 0, 0);
         ctx.restore();
       }
     }
